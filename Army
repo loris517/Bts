@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>BTS Arirang Galaxy 💜</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:black;
+}
+canvas{display:block;}
+</style>
+</head>
+
+<body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x000000);
+
+const camera = new THREE.PerspectiveCamera(
+75,window.innerWidth/window.innerHeight,0.1,2000
+);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+camera.position.z = 120;
+
+/* 💜 PORTAL */
+const ringGeo = new THREE.RingGeometry(20, 40, 128);
+const ringMat = new THREE.MeshBasicMaterial({
+color: 0xaa00ff,
+side: THREE.DoubleSide,
+transparent: true,
+opacity: 0.9
+});
+
+const ring = new THREE.Mesh(ringGeo, ringMat);
+scene.add(ring);
+
+/* 🕳️ CENTRO */
+const holeGeo = new THREE.CircleGeometry(20, 64);
+const holeMat = new THREE.MeshBasicMaterial({color: 0x000000});
+const hole = new THREE.Mesh(holeGeo, holeMat);
+scene.add(hole);
+
+/* ✨ GLOW */
+for(let i=0;i<5;i++){
+let glowGeo = new THREE.RingGeometry(20+i*3, 25+i*5, 64);
+let glowMat = new THREE.MeshBasicMaterial({
+color: 0xcc66ff,
+transparent:true,
+opacity:0.15
+});
+let glow = new THREE.Mesh(glowGeo, glowMat);
+scene.add(glow);
+}
+
+/* 🎵 TUS 14 CANCIONES */
+const frases=[
+"Body to Body 💜",
+"Aliens 👽",
+"SWIM 🌊",
+"Merry Go Round 🎠",
+"ARMY Rang 💜",
+"Hooligan 🔥",
+"FYA ⚡",
+"2.0 🚀",
+"No. 29 🖤",
+"NORMAL 🌙",
+"Like Animals 🐾",
+"One More Night 🌌",
+"They don't know 'bout us 💭",
+"In to the Zone 🎧"
+];
+
+/* TEXTO */
+function crearTexto(text){
+let c=document.createElement("canvas");
+let ctx=c.getContext("2d");
+
+c.width=512;c.height=256;
+
+ctx.fillStyle="white";
+ctx.shadowColor="#cc66ff";
+ctx.shadowBlur=25;
+
+ctx.font="bold 38px Arial";
+ctx.textAlign="center";
+
+ctx.fillText(text,256,130);
+
+let tex=new THREE.CanvasTexture(c);
+let mat=new THREE.SpriteMaterial({map:tex});
+let sp=new THREE.Sprite(mat);
+
+sp.scale.set(25,12,1);
+return sp;
+}
+
+/* GENERAR MUCHOS TEXTOS */
+let palabras=[];
+
+for(let i=0;i<1200;i++){
+let s=crearTexto(frases[Math.floor(Math.random()*frases.length)]);
+
+s.position.x=(Math.random()-0.5)*800;
+s.position.y=(Math.random()-0.5)*800;
+s.position.z=(Math.random()-0.5)*800;
+
+scene.add(s);
+palabras.push(s);
+}
+
+/* MOVIMIENTO */
+let mx=0,my=0;
+
+document.addEventListener("mousemove",e=>{
+mx=(e.clientX-window.innerWidth/2)/100;
+my=(e.clientY-window.innerHeight/2)/100;
+});
+
+document.addEventListener("touchmove",e=>{
+mx=(e.touches[0].clientX-window.innerWidth/2)/100;
+my=(e.touches[0].clientY-window.innerHeight/2)/100;
+});
+
+/* ANIMACIÓN */
+function animate(){
+requestAnimationFrame(animate);
+
+ring.rotation.z += 0.01;
+
+/* EFECTO TÚNEL */
+camera.position.z -= 0.3;
+if(camera.position.z < 40){
+camera.position.z = 120;
+}
+
+/* MOVER CAMARA */
+camera.position.x += (mx-camera.position.x)*0.05;
+camera.position.y += (-my-camera.position.y)*0.05;
+
+/* MOVIMIENTO TEXTO */
+palabras.forEach(p=>{
+p.position.z += 2;
+if(p.position.z > 200){
+p.position.z = -800;
+}
+});
+
+renderer.render(scene,camera);
+}
+
+animate();
+
+/* RESPONSIVE */
+window.addEventListener("resize",()=>{
+camera.aspect=window.innerWidth/window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+</script>
+
+</body>
+</html>
